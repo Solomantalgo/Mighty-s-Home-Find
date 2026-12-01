@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, requireOwner, createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -14,6 +14,12 @@ const text = (form: FormData, key: string, max = 2000) => {
 };
 const slugify = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 90);
 const allowedColours = new Set(["Black", "Gold", "Ivory / Cream"]);
+
+function invalidateStorefront() {
+  updateTag("storefront-catalog");
+  updateTag("catalogue-options");
+  revalidatePath("/");
+}
 
 export async function saveCatalogueOptionsAction(formData: FormData) {
   const auth = await requireAdmin();
@@ -40,7 +46,7 @@ export async function saveCatalogueOptionsAction(formData: FormData) {
   if (new Set(designs.map((name) => name.toLowerCase())).size !== designs.length || new Set(colours.map((name) => name.toLowerCase())).size !== colours.length) return { error: "Remove duplicate design or colour names." };
   const { error } = await auth.supabase.from("catalogue_options").update({ sizes, designs, colours, updated_at: new Date().toISOString() }).eq("id", 1);
   if (error) return { error: "Could not save shared options. Check that the catalogue options migration has been applied." };
-  revalidatePath("/"); revalidatePath("/admin/options"); revalidatePath("/admin/products");
+  invalidateStorefront(); revalidatePath("/admin/options"); revalidatePath("/admin/products");
   return { success: true };
 }
 
@@ -192,7 +198,7 @@ export async function saveCategoryAction(formData: FormData) {
     ? await auth.supabase.from("categories").update(payload).eq("id", id)
     : await auth.supabase.from("categories").insert(payload);
   if (result.error) return { error: result.error.code === "23505" ? "That category name or URL slug is already in use." : "Could not save the category. Check required fields and try again." };
-  revalidatePath("/"); revalidatePath("/admin"); revalidatePath("/admin/categories");
+  invalidateStorefront(); revalidatePath("/admin"); revalidatePath("/admin/categories");
   return { success: true };
 }
 
@@ -250,7 +256,7 @@ export async function saveListingDetailsAction(formData: FormData) {
       return { error: "Could not create the matching image set. Please try again." };
     }
   }
-  revalidatePath("/admin"); revalidatePath("/admin/products"); revalidatePath(`/admin/products/${productId}`);
+  invalidateStorefront(); revalidatePath("/admin"); revalidatePath("/admin/products"); revalidatePath(`/admin/products/${productId}`);
   redirect(`/admin/products/${productId}/images`);
 }
 
@@ -272,7 +278,7 @@ export async function addImageSetAction(formData: FormData) {
     ? await auth.supabase.from("variants").update({ is_active: true }).eq("id", same.id)
     : await auth.supabase.from("variants").insert({ product_id: productId, design, size, colour, sku: `HF-${crypto.randomUUID()}`, price_ugx: shared.sizes[0].price, is_active: true });
   if (result.error) return { error: "Could not add the image combination." };
-  revalidatePath(`/admin/products/${productId}/images`);
+  invalidateStorefront(); revalidatePath(`/admin/products/${productId}/images`);
   redirect(`/admin/products/${productId}/images?added=1`);
 }
 
@@ -302,7 +308,7 @@ export async function removeImageSetAction(formData: FormData) {
     if (!photoError) await Promise.allSettled([removeMediaFile(primaryPhoto.storage_path)]);
   }
   await Promise.allSettled((assets ?? []).map((asset) => removeMediaFile(asset.storage_path)));
-  revalidatePath("/"); revalidatePath("/admin/products"); revalidatePath(`/admin/products/${productId}`); revalidatePath(`/admin/products/${productId}/images`); revalidatePath(`/admin/products/${productId}/review`);
+  invalidateStorefront(); revalidatePath("/admin/products"); revalidatePath(`/admin/products/${productId}`); revalidatePath(`/admin/products/${productId}/images`); revalidatePath(`/admin/products/${productId}/review`);
   return { success: true };
 }
 
@@ -340,7 +346,7 @@ export async function setProductPublicationAction(formData: FormData) {
   const nextStatus = intent === "publish" ? "published" : intent === "unpublish" ? "draft" : "archived";
   const { error } = await auth.supabase.from("products").update({ status: nextStatus }).eq("id", id);
   if (error) return { error: error.message.includes("Cannot publish") ? "The database publication checklist failed. Review the variant images." : "Could not change listing status." };
-  revalidatePath("/"); revalidatePath("/admin"); revalidatePath("/admin/products"); revalidatePath(`/admin/products/${id}`); revalidatePath(`/admin/products/${id}/review`);
+  invalidateStorefront(); revalidatePath("/admin"); revalidatePath("/admin/products"); revalidatePath(`/admin/products/${id}`); revalidatePath(`/admin/products/${id}/review`);
   return { success: true };
 }
 
@@ -351,7 +357,7 @@ export async function archiveProductAction(formData: FormData) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return { error: "Invalid product." };
   const { error } = await auth.supabase.from("products").update({ status: "archived", updated_at: new Date().toISOString() }).eq("id", id);
   if (error) return { error: "Could not archive this product." };
-  revalidatePath("/"); revalidatePath("/admin"); revalidatePath("/admin/products");
+  invalidateStorefront(); revalidatePath("/admin"); revalidatePath("/admin/products");
   return { success: true };
 }
 
@@ -374,7 +380,7 @@ export async function deleteProductAction(formData: FormData) {
   const { error } = await auth.supabase.from("products").delete().eq("id", id);
   if (error) return { error: "Could not delete this product. Check whether it is referenced by retained records." };
   await Promise.all(paths.map(removeMediaFile));
-  revalidatePath("/"); revalidatePath("/admin"); revalidatePath("/admin/products");
+  invalidateStorefront(); revalidatePath("/admin"); revalidatePath("/admin/products");
   redirect("/admin/products?deleted=1");
 }
 
@@ -397,7 +403,7 @@ export async function uploadProductImageAction(formData: FormData) {
       const { error } = await auth.supabase.from("product_images").update({ storage_path: media.storagePath, image_url: media.imageUrl, alt_text }).eq("id", current.id).eq("product_id", productId);
       if (error) { await removeMediaFile(media.storagePath); return { error: "Primary image could not be replaced." }; }
       await removeMediaFile(current.storage_path);
-      revalidatePath("/"); revalidatePath(`/admin/products/${productId}/images`); revalidatePath(`/admin/products/${productId}/review`);
+      invalidateStorefront(); revalidatePath(`/admin/products/${productId}/images`); revalidatePath(`/admin/products/${productId}/review`);
       return { success: true };
     }
   }
@@ -407,7 +413,7 @@ export async function uploadProductImageAction(formData: FormData) {
     await removeMediaFile(media.storagePath);
     return { error: "Image metadata could not be saved." };
   }
-  revalidatePath("/");
+  invalidateStorefront();
   revalidatePath(`/admin/products/${productId}`); revalidatePath(`/admin/products/${productId}/images`); revalidatePath(`/admin/products/${productId}/review`);
   return { success: true };
 }
@@ -422,7 +428,7 @@ export async function setPrimaryImageAction(formData: FormData) {
   if (clearError) return { error: "Could not update the primary image." };
   const { error } = await auth.supabase.from("product_images").update({ is_primary: true }).eq("id", imageId).eq("product_id", productId);
   if (error) return { error: "Could not set the primary image." };
-  revalidatePath("/"); revalidatePath(`/admin/products/${productId}`); revalidatePath("/admin/products");
+  invalidateStorefront(); revalidatePath(`/admin/products/${productId}`); revalidatePath("/admin/products");
   return { success: true };
 }
 
@@ -449,7 +455,7 @@ export async function removeProductImageAction(formData: FormData) {
   const { error } = await auth.supabase.from("product_images").delete().eq("id", imageId).eq("product_id", productId);
   if (error) return { error: "Could not remove this image." };
   await removeMediaFile(image.storage_path);
-  revalidatePath("/");
+  invalidateStorefront();
   revalidatePath(`/admin/products/${productId}`); revalidatePath("/admin/products"); return { success: true };
 }
 
@@ -475,7 +481,8 @@ export async function uploadConfiguratorImageAction(formData: FormData) {
     return { error: "Could not save the image mapping." };
   }
   if (oldAsset?.storage_path && oldAsset.storage_path !== media.storagePath) await removeMediaFile(oldAsset.storage_path);
-  revalidatePath("/");
+  invalidateStorefront();
   revalidatePath(`/admin/products/${variant.product_id}`); revalidatePath(`/admin/products/${variant.product_id}/images`); revalidatePath(`/admin/products/${variant.product_id}/review`);
   return { success: true };
 }
+

@@ -1,8 +1,9 @@
 import "server-only";
 import { after } from "next/server";
+import { unstable_cache } from "next/cache";
+import { createClient } from "@supabase/supabase-js";
 import { syncDatedDesigns } from "@/lib/sync-dated-designs";
 
-import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { products as sampleProducts, categories as sampleCategories, type BedProduct, type BedImageSize, type Finish } from "@/lib/sample-data";
 
 const finishDetails: Record<string, Finish> = {
@@ -16,7 +17,13 @@ const sampleFinish = (value: string) => finishDetails[key(value)] ?? { id: key(v
 
 export async function getStorefrontCatalog() {
   after(() => syncDatedDesigns().catch((error) => console.error("Dated design sync failed:", error)));
-  const supabase = await createSupabaseServerClient();
+  return getCachedStorefrontCatalog();
+}
+
+const getCachedStorefrontCatalog = unstable_cache(async () => {
+  const url = process.env.SUPABASE_URL;
+  const anonKey = process.env.SUPABASE_ANON_KEY;
+  const supabase = url && anonKey ? createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
   if (!supabase) return { products: sampleProducts, categories: sampleCategories, managed: false };
   const [{ data: categoryRows, error: categoryError }, { data: productRows, error: productError }, { data: options }] = await Promise.all([
     supabase.from("categories").select("id,name,slug,description,display_order").eq("is_published", true).order("display_order"),
@@ -76,4 +83,4 @@ export async function getStorefrontCatalog() {
     return [{ ...category, href: `/products/${items[0].slug}?category=${category.slug}`, modelIds: items.map((item) => item.id), defaultProductId: items[0].id }];
   });
   return { products: resolvedProducts, categories: visibleCategories, managed: true };
-}
+}, ["public-storefront-catalogue-v1"], { tags: ["storefront-catalog"], revalidate: 60 });

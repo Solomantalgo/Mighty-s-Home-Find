@@ -1,5 +1,6 @@
 import "server-only";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createClient } from "@supabase/supabase-js";
+import { unstable_cache } from "next/cache";
 import { bedMeasurements } from "@/lib/sample-data";
 import datedDesigns from "@/lib/dated-designs.json";
 
@@ -13,7 +14,13 @@ export const fallbackOptions: CatalogueOptions = {
 };
 
 export async function getCatalogueOptions(): Promise<CatalogueOptions> {
-  const db = await createSupabaseServerClient();
+  return getCachedCatalogueOptions();
+}
+
+const getCachedCatalogueOptions = unstable_cache(async (): Promise<CatalogueOptions> => {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_ANON_KEY;
+  const db = url && key ? createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
   if (!db) return fallbackOptions;
   const { data, error } = await db.from("catalogue_options").select("sizes").eq("id", 1).maybeSingle();
   if (error || !data) return fallbackOptions;
@@ -25,4 +32,4 @@ export async function getCatalogueOptions(): Promise<CatalogueOptions> {
     designs: fallbackOptions.designs,
     colours: fallbackOptions.colours,
   };
-}
+}, ["shared-catalogue-options-v1"], { tags: ["catalogue-options"], revalidate: 300 });
