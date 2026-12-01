@@ -34,7 +34,7 @@ export const requireAdmin = cache(async function requireAdmin() {
     .eq("user_id", user.id)
     .maybeSingle();
   if (error || !staff || !staff.is_active || staff.invitation_status !== "accepted") return { supabase, user: null, error: "This account is not authorised for catalogue administration." };
-  await syncDatedDesigns().catch((syncError) => console.error("Dated design sync failed:", syncError));
+  await syncDatedDesigns(supabase).catch((syncError) => console.error("Dated design sync failed:", syncError));
   return { supabase, user: { ...user, role: staff.role as string, displayName: staff.display_name as string | null }, error: null };
 });
 

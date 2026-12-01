@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { SupabaseClient } from "@supabase/supabase-js";
 import designs from "@/lib/dated-designs.json";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -13,13 +14,23 @@ const legacySlugs = [
 
 let syncPromise: Promise<void> | undefined;
 
-async function performSync() {
+async function performSync(db: SupabaseClient) {
   // Only the cPanel runtime may publish records that point at deployed assets.
   // A local production build can share the same Supabase credentials but its
   // files are not yet available on the public site.
   if (process.env.NODE_ENV !== "production" || process.env.HOMEFINDS_RUNTIME !== "cpanel" || !designs.length) return;
-  const db = createSupabaseAdminClient();
-  if (!db) return;
+
+  // The normal path uses the server-only key. An authenticated staff session
+  // can also complete the import when that key has not been configured yet.
+  const latest = designs[designs.length - 1];
+  const { data: latestProduct, error: latestError } = await db.from("products").select("id,status").eq("slug", latest.slug).maybeSingle();
+  if (latestError) throw latestError;
+  const { data: currentOptions, error: currentOptionsError } = await db.from("catalogue_options").select("colours,designs").eq("id", 1).maybeSingle();
+  if (currentOptionsError) throw currentOptionsError;
+  const expectedDesigns = [...new Set(designs.map((design) => design.design))];
+  if (latestProduct && currentOptions &&
+      JSON.stringify(currentOptions.colours) === JSON.stringify(Object.values(colours)) &&
+      JSON.stringify(currentOptions.designs) === JSON.stringify(expectedDesigns)) return;
 
   const categorySlugs = [...new Set(designs.map((design) => design.category))];
   const { data: categories, error: categoryError } = await db.from("categories").select("id,slug").in("slug", categorySlugs);
@@ -86,14 +97,17 @@ async function performSync() {
   }
 
   const { error: optionsError } = await db.from("catalogue_options").update({
-    designs: [...new Set(designs.map((design) => design.design))], colours: Object.values(colours),
+    designs: expectedDesigns, colours: Object.values(colours),
   }).eq("id", 1);
   if (optionsError) throw optionsError;
   const { error: archiveError } = await db.from("products").update({ status: "archived" }).in("slug", legacySlugs).eq("status", "published");
   if (archiveError) throw archiveError;
 }
 
-export async function syncDatedDesigns() {
-  if (!syncPromise) syncPromise = performSync().catch((error) => { syncPromise = undefined; throw error; });
+export async function syncDatedDesigns(authenticatedClient?: SupabaseClient) {
+  if (process.env.NODE_ENV !== "production" || process.env.HOMEFINDS_RUNTIME !== "cpanel" || !designs.length) return;
+  const db = createSupabaseAdminClient() ?? authenticatedClient;
+  if (!db) return;
+  if (!syncPromise) syncPromise = performSync(db).catch((error) => { syncPromise = undefined; throw error; });
   await syncPromise;
 }
