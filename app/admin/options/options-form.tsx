@@ -20,7 +20,7 @@ export function OptionsForm({ options }: { options: CatalogueOptions }) {
         <button type="button" className="admin-mini-action admin-danger" disabled={sizes.length === 1} onClick={() => setSizes((current) => current.filter((_, j) => i !== j))}>Remove</button>
       </div>)}</div><button type="button" className="admin-secondary" onClick={() => setSizes((current) => [...current, { id: "", label: "", price: 0 }])}>Add size</button>
     </section>
-    <section className="admin-form-card admin-form-grid"><label>Frame designs<span className="admin-muted">One name per line. Staff select these when matching frame images.</span><textarea name="designs" rows={7} defaultValue={options.designs.join("\n")}/></label><label>Colours / finishes<span className="admin-muted">One name per line.</span><textarea name="colours" rows={7} defaultValue={options.colours.join("\n")}/></label></section>
+    <section className="admin-form-card admin-form-grid"><div><strong>Frame designs</strong><p className="admin-muted">{options.designs.join(", ")}. New dated designs are imported from the Designs folder after deployment.</p></div><div><strong>Colours / finishes</strong><p className="admin-muted">Black, Gold, Ivory / Cream. These are shared across the shop.</p></div></section>
     {state.error && <p className="admin-form-error" role="alert">{state.error}</p>}{state.success && <p className="admin-form-success" role="status">Shared catalogue options saved.</p>}
     <button className="admin-primary" disabled={pending}>{pending ? "Saving..." : "Save shared options"}</button>
   </form>;

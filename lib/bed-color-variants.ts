@@ -1,6 +1,6 @@
-import catalog from "@/lib/generated-bed-image-index.json";
+import catalog from "@/lib/dated-designs.json";
 
-export type FinishId = "matte-black" | "white" | "graphite-grey" | "antique-bronze" | "deep-navy";
+export type FinishId = "black" | "gold" | "ivory";
 export type BedImageState = "frame" | "dressed";
 
 export type CatalogImagePair = {
@@ -25,16 +25,26 @@ export type CatalogDesign = {
   finishes: FinishId[];
 };
 
-const pairs = catalog.pairs as CatalogImagePair[];
+const pairs: CatalogImagePair[] = catalog.flatMap((entry) => entry.pairs.map((pair) => ({
+  category: entry.category,
+  categoryName: entry.category.replace(/(^|-)([a-z])/g, (_, separator: string, letter: string) => `${separator ? " " : ""}${letter.toUpperCase()}`),
+  design: entry.slug,
+  imageSize: "standard",
+  finish: pair.colour as FinishId,
+  frame: pair.frame,
+  dressed: pair.dressed,
+  width: 1080,
+  height: 1080,
+})));
 export const catalogImagePairs = pairs;
 
 export const catalogDesigns: CatalogDesign[] = [...new Set(pairs.map((pair) => `${pair.category}:${pair.design}`))]
   .map((key) => {
     const [category, design] = key.split(":");
     const designPairs = pairs.filter((pair) => pair.category === category && pair.design === design);
-    const label = design.replace("design-", "Design ");
+    const label = catalog.find((entry) => entry.slug === design)?.design ?? design;
     return {
-      id: `${category}-${design}`,
+      id: design,
       category,
       design,
       name: label,

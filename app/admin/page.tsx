@@ -13,7 +13,7 @@ export default async function AdminOverview() {
     supabase.from("products").select("id", { count: "exact", head: true }).eq("status", "published"),
     supabase.from("products").select("id", { count: "exact", head: true }).eq("status", "draft"),
     supabase.from("categories").select("id", { count: "exact", head: true }),
-    supabase.from("products").select("id,name,status,updated_at").order("updated_at", { ascending: false }).limit(5),
+    supabase.from("products").select("id,name,status,updated_at").neq("status", "archived").order("updated_at", { ascending: false }).limit(5),
   ]);
   return <div className="admin-shell">
     <AdminNav active="Overview" isOwner={user.role === "owner"}/>

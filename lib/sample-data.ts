@@ -42,11 +42,9 @@ export const bedMeasurementPrice = (id: BedMeasurementId) =>
 // Commercial copy and amounts below are illustrative sample data. Image-size
 // tokens from generated filenames are kept separate from these measurements.
 const finishDetails: Record<FinishId, Finish> = {
-  "matte-black": { id: "matte-black", name: "Matte Black", hex: "#242522" },
-  white: { id: "white", name: "White", hex: "#e9e5dd" },
-  "graphite-grey": { id: "graphite-grey", name: "Graphite Grey", hex: "#777976" },
-  "antique-bronze": { id: "antique-bronze", name: "Antique Bronze", hex: "#8a6448" },
-  "deep-navy": { id: "deep-navy", name: "Deep Navy", hex: "#283d53" },
+  black: { id: "black", name: "Black", hex: "#242522" },
+  gold: { id: "gold", name: "Gold", hex: "#bd922e" },
+  ivory: { id: "ivory", name: "Ivory / Cream", hex: "#efe5d2" },
 };
 
 const categoryDefinitions = [
@@ -69,16 +67,16 @@ export const products: BedProduct[] = catalogDesigns.map((design) => {
     finishes: design.pairs.filter((pair) => pair.imageSize === id).map((pair) => pair.finish),
   }));
   const defaultImageSize = imageSizes.find((size) => size.id === "standard")?.id ?? imageSizes[0].id;
-  const defaultFinish = imageSizes.find((size) => size.id === defaultImageSize)?.finishes.includes("matte-black")
-    ? "matte-black" : imageSizes.find((size) => size.id === defaultImageSize)!.finishes[0];
+  const defaultFinish = imageSizes.find((size) => size.id === defaultImageSize)?.finishes.includes("black")
+    ? "black" : imageSizes.find((size) => size.id === defaultImageSize)!.finishes[0];
   const id = design.id;
   const frame = getCatalogVariantImage(id, defaultImageSize, defaultFinish, "frame");
   const dressed = getCatalogVariantImage(id, defaultImageSize, defaultFinish, "dressed");
-  const name = `Bed Design ${design.design.replace("design-", "")}`;
+  const name = design.name;
   return {
     id,
     slug: id,
-    name: `${category.name} ${name}`,
+    name,
     shortName: name,
     category: categoryNames.get(design.category) ?? category.name,
     categorySlug: design.category,
@@ -97,11 +95,11 @@ export const products: BedProduct[] = catalogDesigns.map((design) => {
     included: "Generated product imagery is a concept preview.",
     material: "Sample product details",
     care: "Sample care information",
-    alt: `${category.name}, ${design.design.replace("design-", "design ")}, ${sizeLabel(defaultImageSize)} generated bed image concept with sample bedding`,
+    alt: `${name} in ${finishDetails[defaultFinish].name}, dressed bed`,
   };
 });
 
-export const categories = categoryDefinitions.map((category) => {
+export const categories = categoryDefinitions.filter((category) => products.some((product) => product.categorySlug === category.slug)).map((category) => {
   const modelProducts = products.filter((product) => product.categorySlug === category.slug);
   const defaultProduct = modelProducts[0];
   const categorySpecificImage = defaultProduct?.image ?? category.image;

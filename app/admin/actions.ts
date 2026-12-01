@@ -6,12 +6,14 @@ import { requireAdmin, requireOwner, createSupabaseServerClient } from "@/lib/su
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { removeMediaFile, saveMediaImage } from "@/lib/media-store";
 import { getCatalogueOptions } from "@/lib/catalogue-options";
+import datedDesigns from "@/lib/dated-designs.json";
 
 const text = (form: FormData, key: string, max = 2000) => {
   const value = form.get(key);
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 };
 const slugify = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 90);
+const allowedColours = new Set(["Black", "Gold", "Ivory / Cream"]);
 
 export async function saveCatalogueOptionsAction(formData: FormData) {
   const auth = await requireAdmin();
@@ -32,9 +34,8 @@ export async function saveCatalogueOptionsAction(formData: FormData) {
     });
     if (new Set(sizes.map((size) => size.id)).size !== sizes.length) throw new Error();
   } catch { return { error: "Enter each bed size once with a valid whole-number UGX price." }; }
-  const parseNames = (key: string) => text(formData, key, 5000).split("\n").map((name) => name.trim()).filter(Boolean);
-  const designs = parseNames("designs");
-  const colours = parseNames("colours");
+  const designs = [...new Set(datedDesigns.map((design) => design.design))];
+  const colours = ["Black", "Gold", "Ivory / Cream"];
   if (!designs.length || !colours.length || designs.length > 40 || colours.length > 40 || [...designs, ...colours].some((name) => name.length > 120)) return { error: "Add at least one design and colour; keep each name under 120 characters." };
   if (new Set(designs.map((name) => name.toLowerCase())).size !== designs.length || new Set(colours.map((name) => name.toLowerCase())).size !== colours.length) return { error: "Remove duplicate design or colour names." };
   const { error } = await auth.supabase.from("catalogue_options").update({ sizes, designs, colours, updated_at: new Date().toISOString() }).eq("id", 1);
@@ -202,7 +203,7 @@ export async function saveListingDetailsAction(formData: FormData) {
   const design = text(formData, "design", 120);
   const colour = text(formData, "colour", 60);
   const category_id = text(formData, "category_id", 40);
-  if (design.length < 2 || !colour || !/^[0-9a-f-]{36}$/i.test(category_id)) return { error: "Choose a category, design and colour." };
+  if (design.length < 2 || !allowedColours.has(colour) || !/^[0-9a-f-]{36}$/i.test(category_id)) return { error: "Choose a category, design and one of the three available colours." };
   const { data: category } = await auth.supabase.from("categories").select("id,slug").eq("id", category_id).maybeSingle();
   if (!category) return { error: "Choose an existing category." };
   const { data: existing } = id ? await auth.supabase.from("products").select("slug,status").eq("id", id).maybeSingle() : { data: null };
@@ -260,7 +261,7 @@ export async function addImageSetAction(formData: FormData) {
   const design = text(formData, "design", 120);
   const size = "standard";
   const colour = text(formData, "colour", 60);
-  if (!/^[0-9a-f-]{36}$/i.test(productId) || !design || !colour) return { error: "Choose a design and colour." };
+  if (!/^[0-9a-f-]{36}$/i.test(productId) || !design || !allowedColours.has(colour)) return { error: "Choose a design and one of the three available colours." };
   const { data: product } = await auth.supabase.from("products").select("id,status").eq("id", productId).maybeSingle();
   if (!product) return { error: "Listing not found." };
   if (product.status === "published") return { error: "Unpublish this listing before changing its image sets." };

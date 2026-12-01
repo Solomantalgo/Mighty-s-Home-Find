@@ -1,19 +1,20 @@
 import "server-only";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { syncDatedDesigns } from "@/lib/sync-dated-designs";
 import { products as sampleProducts, categories as sampleCategories, type BedProduct, type BedImageSize, type Finish } from "@/lib/sample-data";
 
 const finishDetails: Record<string, Finish> = {
-  "matte-black": { id: "matte-black", name: "Matte Black", hex: "#242522" },
-  white: { id: "white", name: "White", hex: "#e9e5dd" },
-  "graphite-grey": { id: "graphite-grey", name: "Graphite Grey", hex: "#777976" },
-  "antique-bronze": { id: "antique-bronze", name: "Antique Bronze", hex: "#8a6448" },
-  "deep-navy": { id: "deep-navy", name: "Deep Navy", hex: "#283d53" },
+  black: { id: "black", name: "Black", hex: "#242522" },
+  gold: { id: "gold", name: "Gold", hex: "#bd922e" },
+  ivory: { id: "ivory", name: "Ivory / Cream", hex: "#efe5d2" },
+  "ivory-cream": { id: "ivory", name: "Ivory / Cream", hex: "#efe5d2" },
 };
 const key = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const sampleFinish = (value: string) => finishDetails[key(value)] ?? { id: key(value) || "custom-finish", name: value, hex: "#777777" };
 
 export async function getStorefrontCatalog() {
+  await syncDatedDesigns().catch((error) => console.error("Dated design sync failed:", error));
   const supabase = await createSupabaseServerClient();
   if (!supabase) return { products: sampleProducts, categories: sampleCategories, managed: false };
   const [{ data: categoryRows, error: categoryError }, { data: productRows, error: productError }, { data: options }] = await Promise.all([

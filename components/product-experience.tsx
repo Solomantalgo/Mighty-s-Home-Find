@@ -425,7 +425,7 @@ export function ProductExperience({
               <span>Image concept variant</span>
               <div>{imageSizes.map((size) => <button key={size.id} type="button" className={imageSizeId === size.id ? "active" : ""} aria-pressed={imageSizeId === size.id} onClick={() => {
                 setImageSizeId(size.id);
-                if (!size.finishes.includes(finish.id)) setFinishId(size.finishes.includes("matte-black") ? "matte-black" : size.finishes[0]);
+                if (!size.finishes.includes(finish.id)) setFinishId(size.finishes.includes("black") ? "black" : size.finishes[0]);
               }}>{size.label}</button>)}</div>
               <small>Generated image variants are visual concepts and do not indicate a bed measurement.</small>
             </div>}
