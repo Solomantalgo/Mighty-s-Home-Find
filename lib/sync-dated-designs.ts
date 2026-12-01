@@ -17,7 +17,7 @@ async function performSync() {
   // Only the cPanel runtime may publish records that point at deployed assets.
   // A local production build can share the same Supabase credentials but its
   // files are not yet available on the public site.
-  if (process.env.NODE_ENV !== "production" || process.cwd() !== "/home2/mightyhomefinds/homefinds" || !designs.length) return;
+  if (process.env.NODE_ENV !== "production" || process.env.HOMEFINDS_RUNTIME !== "cpanel" || !designs.length) return;
   const db = createSupabaseAdminClient();
   if (!db) return;
 

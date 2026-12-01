@@ -15,6 +15,9 @@ if (rawPort && (!Number.isInteger(port) || port < 1 || port > 65535)) {
 
 // Passenger starts this file directly. Always serve the built production app.
 process.env.NODE_ENV = "production";
+if (path.resolve(__dirname) === "/home2/mightyhomefinds/homefinds") {
+  process.env.HOMEFINDS_RUNTIME = "cpanel";
+}
 
 const next = require("next");
 const app = next({
