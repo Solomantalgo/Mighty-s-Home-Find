@@ -1,7 +1,8 @@
 import "server-only";
+import { after } from "next/server";
+import { syncDatedDesigns } from "@/lib/sync-dated-designs";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { syncDatedDesigns } from "@/lib/sync-dated-designs";
 import { products as sampleProducts, categories as sampleCategories, type BedProduct, type BedImageSize, type Finish } from "@/lib/sample-data";
 
 const finishDetails: Record<string, Finish> = {
@@ -14,7 +15,7 @@ const key = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").r
 const sampleFinish = (value: string) => finishDetails[key(value)] ?? { id: key(value) || "custom-finish", name: value, hex: "#777777" };
 
 export async function getStorefrontCatalog() {
-  await syncDatedDesigns().catch((error) => console.error("Dated design sync failed:", error));
+  after(() => syncDatedDesigns().catch((error) => console.error("Dated design sync failed:", error)));
   const supabase = await createSupabaseServerClient();
   if (!supabase) return { products: sampleProducts, categories: sampleCategories, managed: false };
   const [{ data: categoryRows, error: categoryError }, { data: productRows, error: productError }, { data: options }] = await Promise.all([

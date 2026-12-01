@@ -2,7 +2,6 @@ import "server-only";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { bedMeasurements } from "@/lib/sample-data";
 import datedDesigns from "@/lib/dated-designs.json";
-import { syncDatedDesigns } from "@/lib/sync-dated-designs";
 
 export type SharedSize = { id: string; label: string; price: number };
 export type CatalogueOptions = { sizes: SharedSize[]; designs: string[]; colours: string[] };
@@ -14,7 +13,6 @@ export const fallbackOptions: CatalogueOptions = {
 };
 
 export async function getCatalogueOptions(): Promise<CatalogueOptions> {
-  await syncDatedDesigns().catch((error) => console.error("Dated design sync failed:", error));
   const db = await createSupabaseServerClient();
   if (!db) return fallbackOptions;
   const { data, error } = await db.from("catalogue_options").select("sizes").eq("id", 1).maybeSingle();

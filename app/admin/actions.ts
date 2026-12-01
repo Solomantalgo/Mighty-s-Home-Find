@@ -79,7 +79,7 @@ export async function inviteStaffAction(formData: FormData) {
   if (existing.data) staffRedirect("A staff profile already exists for that email. Review its status below.", "error");
   const { data, error } = await admin.auth.admin.inviteUserByEmail(email, {
     data: { display_name: displayName },
-    redirectTo: `${(process.env.HOMEFINDS_SITE_URL || "https://mightyhomefinds.com").replace(/\/$/, "")}/admin/invite/accept`,
+    redirectTo: `${(process.env.HOMEFINDS_SITE_URL || "https://mightyhomefinds.com").replace(/\/$/, "")}/`,
   });
   if (error || !data.user) staffRedirect("Invitation could not be sent. Check Supabase email and redirect settings, then try again.", "error");
   const { error: insertError } = await auth.supabase.from("staff_profiles").insert({ user_id: data.user.id, email, display_name: displayName, role, is_active: true, invitation_status: "pending", invited_at: new Date().toISOString() });
@@ -124,7 +124,7 @@ export async function resendStaffInvitationAction(formData: FormData) {
   const { error: removeError } = await admin.auth.admin.deleteUser(id);
   if (removeError) staffRedirect("Could not rotate the old invitation link. No replacement was sent.", "error");
   const { data, error } = await admin.auth.admin.inviteUserByEmail(target.email, {
-    data: { display_name: target.display_name }, redirectTo: `${(process.env.HOMEFINDS_SITE_URL || "https://mightyhomefinds.com").replace(/\/$/, "")}/admin/invite/accept`,
+    data: { display_name: target.display_name }, redirectTo: `${(process.env.HOMEFINDS_SITE_URL || "https://mightyhomefinds.com").replace(/\/$/, "")}/`,
   });
   if (error || !data.user) staffRedirect("The old invitation was invalidated, but a new email could not be sent. Invite this staff member again after checking email settings.", "error");
   const { error: insertError } = await auth.supabase.from("staff_profiles").insert({ user_id: data.user.id, email: target.email, display_name: target.display_name, role: target.role, is_active: true, invitation_status: "pending", invited_at: new Date().toISOString() });

@@ -76,7 +76,7 @@ The catalogue migration is applied, but the production cPanel runtime still need
 2. In cPanel **Setup Node.js App → Environment variables**, add:
    - `SUPABASE_SECRET_KEY`: create/reveal the project’s secret key (`sb_secret_…`) in Supabase **Project Settings → API Keys**. This is read only in server modules for Auth Admin operations. Do not copy its value into source control, a `NEXT_PUBLIC_` variable, a GitHub secret, or a client component. Restart the Passenger application after saving.
    - `HOMEFINDS_SITE_URL=https://mightyhomefinds.com` (use the canonical HTTPS storefront origin).
-3. In Supabase **Authentication → URL Configuration**, set the site URL to `https://mightyhomefinds.com` and allow `https://mightyhomefinds.com/admin/invite/accept` as a redirect URL.
+3. In Supabase **Authentication → URL Configuration**, set the site URL to `https://mightyhomefinds.com`. Default invitation links return to this URL, where the app establishes the staff session and opens password setup. The custom token-hash template below also works.
 4. In **Authentication → Email Templates → Invite user**, set the link to the SSR confirmation route so the token is verified and stored in the staff member’s session cookie. For example:
 
    ```html
