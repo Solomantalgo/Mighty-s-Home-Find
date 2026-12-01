@@ -83,4 +83,4 @@ const getCachedStorefrontCatalog = unstable_cache(async () => {
     return [{ ...category, href: `/products/${items[0].slug}?category=${category.slug}`, modelIds: items.map((item) => item.id), defaultProductId: items[0].id }];
   });
   return { products: resolvedProducts, categories: visibleCategories, managed: true };
-}, ["public-storefront-catalogue-v1"], { tags: ["storefront-catalog"], revalidate: 60 });
+}, ["public-storefront-catalogue-v2"], { tags: ["storefront-catalog"], revalidate: 60 });

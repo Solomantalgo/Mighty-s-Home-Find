@@ -6,6 +6,11 @@ export function InviteSessionHandoff({ quiet = false }: { quiet?: boolean }) {
   const [error, setError] = useState("");
   useEffect(() => {
     const fragment = new URLSearchParams(window.location.hash.slice(1));
+    if (fragment.get("error_code") || fragment.get("error")) {
+      window.history.replaceState(null, "", window.location.pathname);
+      window.location.replace("/admin/login?error=" + encodeURIComponent("Invitation link expired or is invalid. Ask the owner to resend the invitation from Staff."));
+      return;
+    }
     const access_token = fragment.get("access_token");
     const refresh_token = fragment.get("refresh_token");
     if (!access_token || !refresh_token) {

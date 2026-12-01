@@ -10,6 +10,7 @@ const legacySlugs = [
   "kids-beds-design-01", "king-beds-design-01", "king-beds-design-02", "queen-beds-design-01",
   "queen-beds-design-02", "triple-beds-design-01", "triple-beds-design-02",
   "king-beds-test-product",
+  "test-product",
 ];
 
 let syncPromise: Promise<void> | undefined;
