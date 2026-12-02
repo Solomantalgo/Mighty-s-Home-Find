@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import { Plus, Search, LayoutDashboard, Package, Tags, History, Users, LogOut, SlidersHorizontal, ClipboardList } from "lucide-react";
+import { Plus, Search, LayoutDashboard, Package, Tags, History, Users, UserRound, LogOut, SlidersHorizontal, ClipboardList, Menu } from "lucide-react";
 import { requireAdmin } from "@/lib/supabase/server";
 import { signOutAction } from "@/app/admin/actions";
 import { ProductListActions } from "@/app/admin/forms";
@@ -36,12 +36,15 @@ export async function AdminNav({ isOwner }: { active?: string; isOwner?: boolean
     { label: "Overview", href: "/admin", icon: LayoutDashboard },
     { label: "Orders", href: "/admin/orders", icon: ClipboardList },
     { label: "Products", href: "/admin/products", icon: Package },
+    { label: "Customers", href: "/admin/customers", icon: UserRound },
     { label: "Categories", href: "/admin/categories", icon: Tags },
     { label: "Shared options", href: "/admin/options", icon: SlidersHorizontal },
     { label: "Activity", href: "/admin/activity", icon: History },
     ...(showStaff ? [{ label: "Staff", href: "/admin/staff", icon: Users }] : []),
   ];
-  return <aside className="admin-sidebar"><Link href="/admin" className="admin-sidebar-logo" aria-label="Mighty’s Home Finds admin overview"><Image src="/assets/brand/mightys-home-finds-logo.png" alt="Mighty’s Home Finds — Home and Living Essentials" width={2172} height={724} priority/><span>CATALOGUE ADMIN</span></Link><span className="admin-nav-heading">WORKSPACE</span><nav aria-label="Admin sections">{items.map(({ label, href, icon: Icon }) => <AdminNavLink key={href} href={href} label={label} icon={<Icon size={18} strokeWidth={1.9} aria-hidden="true"/>}/>)}<form action={signOutAction} className="admin-mobile-logout"><button><LogOut size={18} aria-hidden="true"/><span>Sign out</span></button></form></nav><form action={signOutAction} className="admin-signout"><button><LogOut size={17} aria-hidden="true"/> Sign out</button></form></aside>;
+  const primary = items.slice(0, 4);
+  const secondary = items.slice(4);
+  return <aside className="admin-sidebar"><Link href="/admin" className="admin-sidebar-logo" aria-label="Mighty’s Home Finds admin overview"><Image src="/assets/brand/mightys-home-finds-logo.png" alt="Mighty’s Home Finds — Home and Living Essentials" width={2172} height={724} priority/><span>STORE ADMIN</span></Link><span className="admin-nav-heading">WORKSPACE</span><nav aria-label="Admin sections">{primary.map(({ label, href, icon: Icon }) => <AdminNavLink key={href} href={href} label={label} icon={<Icon size={18} strokeWidth={1.9} aria-hidden="true"/>}/>)}<div className="admin-nav-secondary">{secondary.map(({ label, href, icon: Icon }) => <AdminNavLink key={href} href={href} label={label} icon={<Icon size={18} strokeWidth={1.9} aria-hidden="true"/>}/>)}</div><details className="admin-mobile-more"><summary><Menu size={18}/>More</summary><div>{secondary.map(({ label, href, icon: Icon }) => <AdminNavLink key={href} href={href} label={label} icon={<Icon size={18}/>}/>)}<form action={signOutAction}><button><LogOut size={18}/>Sign out</button></form></div></details></nav><form action={signOutAction} className="admin-signout"><button><LogOut size={17} aria-hidden="true"/> Sign out</button></form></aside>;
 }
 
 export async function AdminHeaderBrand() {

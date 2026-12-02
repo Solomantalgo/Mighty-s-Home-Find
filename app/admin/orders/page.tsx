@@ -1,14 +1,56 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AdminHeaderBrand, AdminNav } from "@/app/admin/products/page";
 import { requireAdmin } from "@/lib/supabase/server";
 import { formatUGX } from "@/lib/sample-data";
-import { reconcileOrder } from "./actions";
+import { paymentSummary, orderStatusLabels, type OrderPayment } from "@/lib/order-summary";
 
 export const dynamic = "force-dynamic";
-type OrderItem = { product_name: string; design: string; colour: string; size: string; quantity: number };
-export default async function OrdersPage() {
+type OrderRow = {
+  id: string; reference: string; customer_name: string; customer_phone: string;
+  total_ugx: number; fulfilment_status: string; created_at: string;
+  order_payments: OrderPayment[];
+};
+type Metrics = { collected_ugx: number; paid_sales_ugx: number; outstanding_ugx: number; payments_to_review: number };
+
+export default async function OrdersPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { supabase, user } = await requireAdmin();
   if (!supabase || !user) redirect("/admin/login");
-  const { data: orders, error } = await supabase.from("customer_orders").select("id,reference,customer_name,customer_phone,delivery_location,customer_note,items,total_ugx,payment_choice,amount_submitted_ugx,transaction_id,payment_status,verification_note,created_at").order("created_at", { ascending: false }).limit(100);
-  return <div className="admin-shell"><AdminNav active="Orders"/><main className="admin-main"><header className="admin-topbar"><div><span className="admin-kicker">OPERATIONS</span><h1>Orders & payments</h1></div><AdminHeaderBrand/></header><section className="admin-content"><div className="admin-panel admin-orders-panel"><div className="admin-panel-head"><div><h2>Manual payment review</h2><p>Check the transaction against the receiving account before verifying. A submitted ID is not proof of payment.</p></div></div>{error && <p className="admin-alert">Orders could not be loaded: {error.message}</p>}{!error && !orders?.length && <div className="admin-empty">No customer orders yet.</div>}{orders?.map(order => <article className="admin-order-card" key={order.id}><div className="admin-order-head"><div><b>{order.reference}</b><small>{new Date(order.created_at).toLocaleString("en-UG")}</small></div><span className={`status-pill status-${order.payment_status}`}>{order.payment_status === "pending" ? "Awaiting verification" : order.payment_status === "verified" && order.payment_choice === "deposit" ? "Deposit verified" : order.payment_status}</span></div><div className="admin-order-grid"><div><span>Customer</span><b>{order.customer_name}</b><a href={`tel:${order.customer_phone}`}>{order.customer_phone}</a><small>{order.delivery_location}</small></div><div><span>Payment</span><b>{order.payment_choice === "deposit" ? "Deposit" : "Full amount"}: {formatUGX(order.amount_submitted_ugx)}</b><small>Bed total {formatUGX(order.total_ugx)}</small><small>Bed balance {formatUGX(order.total_ugx - order.amount_submitted_ugx)}</small></div><div><span>Transaction ID</span><b className="admin-transaction">{order.transaction_id}</b><small>Recipient: Stacey Nakanwagi · 256760592364</small></div></div><ul className="admin-order-items">{(order.items as OrderItem[]).map((item, index) => <li key={index}>{item.product_name} · {item.design} · {item.colour} · {item.size} × {item.quantity}</li>)}</ul>{order.customer_note && <p>Customer note: {order.customer_note}</p>}{order.verification_note && <p>Staff note: {order.verification_note}</p>}{order.payment_status === "pending" && <form action={reconcileOrder} className="admin-order-review"><input type="hidden" name="id" value={order.id}/><label>Verification note<input name="note" required minLength={5} maxLength={500} placeholder="Checked provider record, amount and recipient"/></label><button className="admin-primary" name="status" value="verified">Mark verified</button><button className="admin-secondary" name="status" value="rejected">Reject</button></form>}</article>)}</div></section></main></div>;
+  const { q = "" } = await searchParams;
+  const [{ data, error }, { data: metricsData, error: metricsError }] = await Promise.all([
+    supabase.from("customer_orders")
+      .select("id,reference,customer_name,customer_phone,total_ugx,fulfilment_status,created_at,order_payments(id,kind,amount_ugx,transaction_id,status,source,verification_note,created_at,verified_at)")
+      .order("created_at", { ascending: false }).limit(100),
+    supabase.rpc("admin_sales_metrics"),
+  ]);
+  const rows = (data ?? []) as OrderRow[];
+  const query = q.trim().toLowerCase();
+  const filtered = query ? rows.filter(order => [order.reference, order.customer_name, order.customer_phone].some(value => value.toLowerCase().includes(query))) : rows;
+  const metrics = metricsData as Metrics | null;
+  return <div className="admin-shell"><AdminNav active="Orders"/><main className="admin-main">
+    <header className="admin-topbar"><div><span className="admin-kicker">OPERATIONS</span><h1>Orders & payments</h1></div><AdminHeaderBrand/></header>
+    <section className="admin-content">
+      {(error || metricsError) && <p className="admin-alert">Order data is unavailable. {error?.message || metricsError?.message}</p>}
+      <div className="admin-money-grid">
+        <article><span>Verified money collected</span><strong>{metrics ? formatUGX(metrics.collected_ugx) : "—"}</strong><small>Gross Mobile Money received, before refunds</small></article>
+        <article><span>Fully paid bed sales</span><strong>{metrics ? formatUGX(metrics.paid_sales_ugx) : "—"}</strong><small>Excludes cancelled orders</small></article>
+        <article><span>Outstanding bed balances</span><strong>{metrics ? formatUGX(metrics.outstanding_ugx) : "—"}</strong><small>Excludes cancelled orders and delivery fees</small></article>
+        <article><span>Transfers to review</span><strong>{metrics?.payments_to_review ?? "—"}</strong><small>Submitted IDs are not verified money</small></article>
+      </div>
+      <div className="admin-panel admin-orders-panel"><div className="admin-panel-head"><div><h2>Latest orders</h2><p>Open an order to review each transfer and update fulfilment.</p></div></div>
+        <form className="admin-filters"><label className="admin-search"><input name="q" defaultValue={q} placeholder="Find reference, name or phone"/></label><button className="admin-secondary">Search</button></form>
+        {!error && !filtered.length && <div className="admin-empty">No orders match your search.</div>}
+        <div className="admin-order-list">{filtered.map(order => {
+          const payment = paymentSummary(order.total_ugx, order.order_payments || []);
+          return <Link className="admin-order-list-card" key={order.id} href={`/admin/orders/${order.id}`}>
+            <div><b>{order.reference}</b><small>{order.customer_name} · {order.customer_phone}</small></div>
+            <div><span>Payment</span><b>{payment.label}</b><small>{formatUGX(payment.verified)} verified · {formatUGX(payment.due)} due</small></div>
+            <div><span>Order</span><b>{orderStatusLabels[order.fulfilment_status] || order.fulfilment_status}</b><small>{new Date(order.created_at).toLocaleDateString("en-UG")}</small></div>
+            <strong>{formatUGX(order.total_ugx)} →</strong>
+          </Link>;
+        })}</div>
+        {rows.length === 100 && <p className="admin-list-note">Showing the latest 100 orders. Financial totals include all orders.</p>}
+      </div>
+    </section>
+  </main></div>;
 }
