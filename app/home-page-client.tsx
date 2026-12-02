@@ -215,7 +215,7 @@ export default function HomePage({ products: productItems = products, categories
             <p>Bulk orders and planning for business buyers.</p>
             <Link
               className="button gold-button"
-              href="https://wa.me/?text=Hello%20HomeFinds%2C%20I%27d%20like%20to%20ask%20about%20a%20business%20bed%20order."
+              href="https://wa.me/256778896804?text=Hello%20Home%20Finds%2C%20I%27d%20like%20to%20ask%20about%20a%20business%20bed%20order."
               target="_blank"
               rel="noreferrer"
             >

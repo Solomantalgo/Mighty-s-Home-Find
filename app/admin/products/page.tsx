@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import { Plus, Search, LayoutDashboard, Package, Tags, History, Users, LogOut, SlidersHorizontal } from "lucide-react";
+import { Plus, Search, LayoutDashboard, Package, Tags, History, Users, LogOut, SlidersHorizontal, ClipboardList } from "lucide-react";
 import { requireAdmin } from "@/lib/supabase/server";
 import { signOutAction } from "@/app/admin/actions";
 import { ProductListActions } from "@/app/admin/forms";
@@ -34,6 +34,7 @@ export async function AdminNav({ isOwner }: { active?: string; isOwner?: boolean
   const showStaff = isOwner ?? user?.role === "owner";
   const items = [
     { label: "Overview", href: "/admin", icon: LayoutDashboard },
+    { label: "Orders", href: "/admin/orders", icon: ClipboardList },
     { label: "Products", href: "/admin/products", icon: Package },
     { label: "Categories", href: "/admin/categories", icon: Tags },
     { label: "Shared options", href: "/admin/options", icon: SlidersHorizontal },

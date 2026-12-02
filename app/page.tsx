@@ -9,5 +9,6 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const [catalog, options] = await Promise.all([getStorefrontCatalog(), getCatalogueOptions()]);
-  return <><InviteSessionHandoff quiet/><HomePageClient products={catalog.products} categories={catalog.categories} managed={catalog.managed} sharedSizes={options.sizes} /></>;
+  const structuredData = { "@context": "https://schema.org", "@type": "Store", name: "Mighty’s Home Finds", url: "https://mightyhomefinds.com", image: "https://mightyhomefinds.com/assets/homefinds-bedroom-hero.png", telephone: "+256778896804", address: { "@type": "PostalAddress", addressLocality: "Kampala", addressCountry: "UG" }, currenciesAccepted: "UGX" };
+  return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}/><InviteSessionHandoff quiet/><HomePageClient products={catalog.products} categories={catalog.categories} managed={catalog.managed} sharedSizes={options.sizes} /></>;
 }

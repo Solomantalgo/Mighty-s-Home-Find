@@ -97,4 +97,12 @@ The catalogue migration is applied, but the production cPanel runtime still need
    Check that exactly one profile was added and sign in at `/admin/login`. Keep at least two active accepted owners before deactivating or demoting an owner. Database triggers reject removal of the final active owner, including a self-change.
 6. Owners can invite `owner` or `catalogue_admin` staff at `/admin/staff`. New staff set their password through the email invitation. Revoke blocks the pending Auth user and records a revoked status. Resend rotates the pending Auth user and sends a fresh invitation link; this invalidates the old link. Role changes, deactivation, invites, revokes and resends are recorded in the existing catalogue audit log.
 
-The migration is prepared locally and must be reviewed/applied by an authorized operator using the CLI workflow above. No invitation email or production staff account was changed while implementing these changes.
+Review migration status with `npx supabase migration list --linked` before applying any further schema changes. Staff invitations require the server-side secret key and the Supabase Auth settings described above.
+
+### Manual orders and payment review (December 2026)
+
+The `202612020001`–`202612020003` migrations create customer orders, a payment decision log, staff-only access, and explicit privileges for the server-side Supabase secret key. They were pushed to the linked Home Finds project. Keep `SUPABASE_SECRET_KEY` in the cPanel Node.js runtime; the public order endpoint uses it on the server only. Restart Passenger after changing runtime variables.
+
+Customers pay a UGX 100,000 deposit or the full bed amount to **Stacey Nakanwagi, 256760592364**. They enter only the Mobile Money transaction ID. The server stores the order as pending and prepares a WhatsApp message to **0778896804** with the order reference, bed choices, amount, transaction ID and delivery details. Staff compare the transfer with the receiving account and record a verification note in `/admin/orders`. Delivery cost is confirmed separately; a verified deposit does not mean the remaining balance has been paid.
+
+Before taking live orders, submit a controlled test through all three checkout pages, confirm it appears in Admin as pending, and confirm the WhatsApp draft opens with all details. Do not mark a payment verified without a matching provider record. See [the order and SEO plan](../plan/HOMEFINDS-ORDER-PAYMENT-SEO.md) for the flow and remaining operational checks.

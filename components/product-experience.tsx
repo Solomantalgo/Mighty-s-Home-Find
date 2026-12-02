@@ -499,7 +499,7 @@ export function ProductExperience({
             </div>
             <a
               className="whatsapp-order"
-              href={`https://wa.me/?text=${encodeURIComponent(`Hello HomeFinds, I'd like to ask about the ${product.name}, ${sharedSizes.find((item) => item.id === selectedMeasurement)?.label ?? selectedMeasurement}, in ${finish.name}.`)}`}
+              href={`https://wa.me/256778896804?text=${encodeURIComponent(`Hello Home Finds, I'd like to ask about the ${product.name}, ${sharedSizes.find((item) => item.id === selectedMeasurement)?.label ?? selectedMeasurement}, in ${finish.name}.`)}`}
               target="_blank"
               rel="noreferrer"
             >

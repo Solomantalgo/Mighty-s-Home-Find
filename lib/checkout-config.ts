@@ -1,7 +1,12 @@
-/** Merchant contact values stay centralized. Supply these through the deployment environment. */
 export const checkoutConfig = {
-  momoReceivingNumber: process.env.NEXT_PUBLIC_HOMEFINDS_MOMO_RECEIVING_NUMBER?.trim() || "",
-  paymentSupportContact: process.env.NEXT_PUBLIC_HOMEFINDS_PAYMENT_SUPPORT_CONTACT?.trim() || "",
+  momoReceivingNumber: "256760592364",
+  momoReceivingName: "Stacey Nakanwagi",
+  whatsappNumber: "256778896804",
+  depositUGX: 100000,
   ussdCode: "*185*1*1#",
 };
+
+export function whatsappLink(message: string) {
+  return `https://wa.me/${checkoutConfig.whatsappNumber}?text=${encodeURIComponent(message)}`;
+}
 
