@@ -11,6 +11,7 @@ import {
   useState,
 } from "react";
 import { CircleCheck, Minus, Plus, ShoppingBag, Trash2, Truck, X } from "lucide-react";
+import { ContactFab } from "@/components/contact-fab";
 import { getCatalogVariantImage } from "@/lib/bed-color-variants";
 import type { FinishId } from "@/lib/bed-color-variants";
 import {
@@ -205,6 +206,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   return (
     <CartContext.Provider value={value}>
       {children}
+      {!isOpen && <ContactFab />}
       <CartDrawer />
     </CartContext.Provider>
   );
