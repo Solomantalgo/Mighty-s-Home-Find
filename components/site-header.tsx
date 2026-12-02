@@ -46,6 +46,9 @@ export function SiteHeader({ categories: categoryItems = categories }: { categor
         <Link href="/#business" onClick={() => setOpen(false)}>
           For Business
         </Link>
+        <Link href="/admin" prefetch={false} onClick={() => setOpen(false)}>
+          Admin
+        </Link>
         <div className="menu-category-links" aria-label="Browse bed types">
           {categoryItems.map((category) => (
             <Link
