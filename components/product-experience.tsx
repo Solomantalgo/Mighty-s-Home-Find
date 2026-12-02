@@ -18,7 +18,7 @@ import {
 import { useState } from "react";
 import { MobileNav } from "@/components/mobile-nav";
 import { SiteHeader } from "@/components/site-header";
-import { useCart } from "@/components/cart-provider";
+import { makeCartKey, useCart } from "@/components/cart-provider";
 import {
   bedMeasurements,
   DEFAULT_BED_MEASUREMENT,
@@ -56,7 +56,7 @@ export function ProductExperience({
 }) {
   const productList = catalogProducts;
   const categoryList = catalogCategories;
-  const { addItem } = useCart();
+  const { addItem, items, setItemQuantity } = useCart();
   const [productId, setProductId] = useState(initialProduct.id);
   const [activeCategorySlug, setActiveCategorySlug] = useState(categorySlug);
   const [categoryUnavailable, setCategoryUnavailable] = useState(() => {
@@ -84,7 +84,7 @@ export function ProductExperience({
   const [split, setSplit] = useState(49);
   const [wishlisted, setWishlisted] = useState(false);
   const [designPickerOpen, setDesignPickerOpen] = useState(false);
-  const [quantity, setQuantity] = useState(1);
+  const [selectedQuantity, setSelectedQuantity] = useState(1);
   const finish: Finish =
     product.finishes.find((item) => item.id === finishId) ??
     product.finishes[0];
@@ -108,7 +108,15 @@ export function ProductExperience({
   const unitPrice = sharedSizes.find((size) => size.id === selectedMeasurement)?.price ?? bedMeasurementPrice(selectedMeasurement);
   const imageSizes = product.previewSizes;
   const availableFinishes = imageSizes.find((size) => size.id === imageSizeId)?.finishes ?? [];
+  const cartKey = makeCartKey({ productId: product.id, imageSizeId, measurement: selectedMeasurement, finishId: finish.id, sku: activeSaleVariant?.sku });
+  const cartItem = items.find((item) => item.key === cartKey);
+  const quantity = cartItem?.quantity ?? selectedQuantity;
   const total = unitPrice * quantity;
+  function changeQuantity(nextQuantity: number) {
+    const next = Math.min(20, Math.max(1, nextQuantity));
+    if (cartItem) setItemQuantity(cartKey, next);
+    else setSelectedQuantity(next);
+  }
   function selectModel(
     nextProduct: BedProduct,
     nextCategorySlug = activeCategorySlug,
@@ -122,7 +130,7 @@ export function ProductExperience({
     setCategoryUnavailable(false);
     setFinishId(nextFinish.id);
     setImageSizeId(nextProduct.defaultImageSize);
-    setQuantity(1);
+    setSelectedQuantity(1);
     setDesignPickerOpen(false);
     setMode("compare");
     setSplit(49);
@@ -157,6 +165,7 @@ export function ProductExperience({
       dressedImage,
       sku: activeSaleVariant?.sku,
     });
+    setSelectedQuantity(1);
   }
   return (
     <>
@@ -479,14 +488,14 @@ export function ProductExperience({
             <div className="order-row">
               <div className="quantity-picker">
                 <button
-                  onClick={() => setQuantity((value) => Math.max(1, value - 1))}
+                  onClick={() => changeQuantity(quantity - 1)}
                   aria-label="Decrease quantity"
                 >
                   −
                 </button>
                 <span>{quantity}</span>
                 <button
-                    onClick={() => setQuantity((value) => Math.min(20, value + 1))}
+                    onClick={() => changeQuantity(quantity + 1)}
                   aria-label="Increase quantity"
                 >
                   ＋

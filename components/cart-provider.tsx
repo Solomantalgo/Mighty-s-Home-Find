@@ -59,7 +59,7 @@ type CartContextValue = {
 const CartContext = createContext<CartContextValue | null>(null);
 const STORAGE_KEY = "homefinds-cart-v1";
 
-function makeCartKey(
+export function makeCartKey(
   item: Pick<CartItem, "productId" | "imageSizeId" | "measurement" | "finishId" | "sku">,
 ) {
   return `${item.productId}:${item.sku ?? item.imageSizeId}:${item.imageSizeId}:${item.measurement}:${item.finishId}`;
@@ -131,12 +131,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       return existing
         ? current.map((entry) =>
             entry.key === key
-              ? { ...entry, quantity: Math.min(20, entry.quantity + item.quantity) }
+              ? { ...entry, quantity: Math.min(20, item.quantity) }
               : entry,
           )
         : [...current, { ...item, productName, key }];
     });
-    setConfirmation(`${productName} added to your bag.`);
+    setConfirmation(`${productName} is in your bag.`);
     setIsOpen(true);
   }, []);
 
