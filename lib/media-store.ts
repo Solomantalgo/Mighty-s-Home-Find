@@ -1,6 +1,6 @@
 import "server-only";
 
-import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
+import { mkdir, readFile, stat, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const MAX_IMAGE_BYTES = 7_000_000;
@@ -65,6 +65,18 @@ export async function readMediaFile(relativePath: string) {
   const target = path.resolve(root, safePath);
   if (!target.startsWith(`${root}${path.sep}`)) throw new Error("Invalid media path.");
   return readFile(/*turbopackIgnore: true*/ target);
+}
+
+export async function mediaFileExists(relativePath: string) {
+  try {
+    const safePath = safeRelativePath(relativePath);
+    const root = mediaRoot();
+    const target = path.resolve(root, safePath);
+    if (!target.startsWith(`${root}${path.sep}`)) return false;
+    return (await stat(/*turbopackIgnore: true*/ target)).isFile();
+  } catch {
+    return false;
+  }
 }
 
 export function mediaContentType(relativePath: string) {

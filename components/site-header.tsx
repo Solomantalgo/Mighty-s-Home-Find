@@ -46,6 +46,9 @@ export function SiteHeader({ categories: categoryItems = categories }: { categor
         <Link href="/#business" onClick={() => setOpen(false)}>
           For Business
         </Link>
+        <Link href="/gallery" onClick={() => setOpen(false)}>
+          Gallery
+        </Link>
         <Link href="/admin" prefetch={false} onClick={() => setOpen(false)}>
           Admin
         </Link>

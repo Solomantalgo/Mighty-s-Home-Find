@@ -21,6 +21,7 @@ import {
   bedMeasurements,
   type BedProduct,
 } from "@/lib/sample-data";
+import { buildGalleryItems, galleryPreview } from "@/lib/gallery";
 
 type HomeCategory = { slug: string; name: string; chipLabel: string; modelHeading: string; image: string; alternateImage: string; alt: string; concept: boolean; href: string; modelIds: string[]; defaultProductId: string };
 
@@ -28,6 +29,7 @@ const icons = [Truck, ShieldCheck, Tag, Headset];
 
 export default function HomePage({ products: productItems = products, categories: categoryItems = categories, managed = false, sharedSizes = bedMeasurements }: { products?: BedProduct[]; categories?: HomeCategory[]; managed?: boolean; sharedSizes?: readonly { id: string; label: string; price: number }[] }) {
   const [wishlisted, setWishlisted] = useState<string[]>([]);
+  const galleryItems = galleryPreview(buildGalleryItems(productItems));
   function toggleWish(id: string) {
     setWishlisted((old) =>
       old.includes(id) ? old.filter((item) => item !== id) : [...old, id],
@@ -197,6 +199,10 @@ export default function HomePage({ products: productItems = products, categories
             })}
           </div>
         </section>
+        {galleryItems.length > 0 && <section className="home-gallery-gateway" aria-labelledby="home-gallery-title">
+          <div className="home-gallery-copy"><span className="gallery-eyebrow">THE BED GALLERY</span><h2 id="home-gallery-title">A closer look at<br/><em>beautiful living.</em></h2><p>See the frames, colours and room styling behind our bed designs.</p><Link href="/gallery">Explore the gallery <ArrowRight size={17}/></Link></div>
+          <div className="home-gallery-photos">{galleryItems.map((item) => <Link key={item.id} href="/gallery" aria-label={`See ${item.name} in the gallery`}><Image src={item.dressed} alt={`${item.name} metallic bed in ${item.colour}`} fill sizes="(max-width: 700px) 44vw, 22vw"/><span>{item.name} <small>{item.colour}</small></span></Link>)}</div>
+        </section>}
         <section className="business-feature" id="business">
           <Image
             src="/assets/homefinds-bedroom-hero.png"
