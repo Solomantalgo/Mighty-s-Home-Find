@@ -3,6 +3,7 @@ import { CartProvider } from "@/components/cart-provider";
 import "./globals.css";
 import "./catalog.css";
 import "./gallery/gallery.css";
+import "./product-mobile.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://mightyhomefinds.com"),

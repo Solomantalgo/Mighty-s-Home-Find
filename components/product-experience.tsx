@@ -502,8 +502,11 @@ export function ProductExperience({
                 </button>
               </div>
               <button type="button" className="primary-order" onClick={addToCart}>
-                <ShoppingCart size={17} /> Add to Bag <span>·</span>{" "}
-                {formatUGX(total)}
+                <ShoppingCart size={18} aria-hidden="true" />
+                <span className="primary-order-copy">
+                  <strong>Add to Bag</strong>
+                  <small>{formatUGX(total)}</small>
+                </span>
               </button>
             </div>
             <a
