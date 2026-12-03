@@ -1,0 +1,31 @@
+1:"$Sreact.fragment"
+2:"static/chunks/5256-f44212d800c1b2c0.js"
+3:"static/chunks/6241-223a024ec53802ff.js"
+4:"static/chunks/app/layout-ea2e60cd41703d12.js"
+5:I[6241,["5256","$2","6241","$3","7177","$4"],"CartProvider"]
+6:I[7121,[],""]
+7:I[4581,[],""]
+e:I[484,[],"OutletBoundary"]
+f:"$Sreact.suspense"
+12:"ViewportBoundary"
+13:I[484,[],"$12"]
+14:"MetadataBoundary"
+15:I[484,[],"$14"]
+16:I[6869,[],"IconMark"]
+:HL["/_next/static/css/aa96ac7e23dfd7b3.css","style"]
+:HL["/_next/static/css/81403c55346052c0.css","style"]
+9:X
+c:X
+c:C
+d:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],null,["$","$Le",null,{"children":["$","$f",null,{"name":"Next.MetadataOutlet","children":"$@10"}]}]]}],"p":"$@11","v":null,"s":"$9"}}]]
+a:[["children",{"s":"_not-found","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@b","v":"$c","s":"$9"},"c":"$Qd"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/aa96ac7e23dfd7b3.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/css/81403c55346052c0.css","precedence":"next"}]],["$","html",null,{"lang":"en","data-scroll-behavior":"smooth","children":["$","body",null,{"children":["$","$L5",null,{"children":["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]}]}]}]]}],"p":"$@8","v":null,"s":"$9"},"c":"$Qa"},"h":{"r":["$","$1","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$L13",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L15",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$f",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Metallic Beds in Kampala | Mighty’s Home Finds"}],["$","meta","1",{"name":"description","content":"Shop metallic beds in Kampala. Explore bed designs, compare frame and dressed views, and order with a UGX 100,000 deposit or full Mobile Money payment."}],["$","meta","2",{"name":"application-name","content":"Mighty’s Home Finds"}],["$","link","3",{"rel":"canonical","href":"https://mightyhomefinds.com"}],["$","meta","4",{"property":"og:title","content":"Metallic Beds in Kampala | Mighty’s Home Finds"}],["$","meta","5",{"property":"og:description","content":"Explore metallic bed designs, colours and sizes from Mighty’s Home Finds in Kampala."}],["$","meta","6",{"property":"og:url","content":"https://mightyhomefinds.com"}],["$","meta","7",{"property":"og:site_name","content":"Mighty’s Home Finds"}],["$","meta","8",{"property":"og:locale","content":"en_UG"}],["$","meta","9",{"property":"og:image","content":"https://mightyhomefinds.com/assets/homefinds-bedroom-hero.png"}],["$","meta","10",{"property":"og:image:width","content":"1672"}],["$","meta","11",{"property":"og:image:height","content":"941"}],["$","meta","12",{"property":"og:image:alt","content":"A furnished bedroom with a metallic bed"}],["$","meta","13",{"property":"og:type","content":"website"}],["$","meta","14",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","15",{"name":"twitter:title","content":"Metallic Beds in Kampala | Mighty’s Home Finds"}],["$","meta","16",{"name":"twitter:description","content":"Explore metallic bed designs, colours and sizes from Mighty’s Home Finds in Kampala."}],["$","meta","17",{"name":"twitter:image","content":"https://mightyhomefinds.com/assets/homefinds-bedroom-hero.png"}],["$","meta","18",{"name":"twitter:image:alt","content":"A furnished bedroom with a metallic bed"}],["$","meta","19",{"name":"twitter:image:width","content":"1672"}],["$","meta","20",{"name":"twitter:image:height","content":"941"}],["$","link","21",{"rel":"icon","href":"/favicon.ico?20cc3eafb61932a5","type":"image/x-icon","sizes":"48x48"}],["$","link","22",{"rel":"icon","href":"/icon.png?207bcc23532e6d39","type":"image/png","sizes":"96x96"}],["$","link","23",{"rel":"apple-touch-icon","href":"/apple-icon.png?83722746acf5d50a","type":"image/png","sizes":"180x180"}],["$","$L16","24",{}]]}]}],null]}],null]}],"p":"$@17","v":null,"s":"$9"}},"a":"$@18","u":"$@19","b":"5tflOgSnBlSicgXjPpTgB"}
+10:null
+9:300
+19:true
+9:C
+18:0
+b:"$undefined"
+8:"$undefined"
+17:"$undefined"
+11:"$undefined"
