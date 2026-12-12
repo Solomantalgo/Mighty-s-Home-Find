@@ -1,0 +1,71 @@
+[
+  {
+    "date": "2026-12-01",
+    "category": "double-beds",
+    "design": "Curved Arch",
+    "slug": "double-beds-2026-12-01-curved-arch",
+    "pairs": [
+      {
+        "colour": "black",
+        "frame": "/assets/dated-designs/2026-12-01/double-beds-curved-arch/black-frame.webp",
+        "dressed": "/assets/dated-designs/2026-12-01/double-beds-curved-arch/black-dressed.webp"
+      },
+      {
+        "colour": "gold",
+        "frame": "/assets/dated-designs/2026-12-01/double-beds-curved-arch/gold-frame.webp",
+        "dressed": "/assets/dated-designs/2026-12-01/double-beds-curved-arch/gold-dressed.webp"
+      },
+      {
+        "colour": "ivory",
+        "frame": "/assets/dated-designs/2026-12-01/double-beds-curved-arch/ivory-frame.webp",
+        "dressed": "/assets/dated-designs/2026-12-01/double-beds-curved-arch/ivory-dressed.webp"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-01",
+    "category": "double-beds",
+    "design": "Vertical Bars",
+    "slug": "double-beds-2026-12-01-vertical-bars",
+    "pairs": [
+      {
+        "colour": "black",
+        "frame": "/assets/dated-designs/2026-12-01/double-beds-vertical-bars/black-frame.webp",
+        "dressed": "/assets/dated-designs/2026-12-01/double-beds-vertical-bars/black-dressed.webp"
+      },
+      {
+        "colour": "gold",
+        "frame": "/assets/dated-designs/2026-12-01/double-beds-vertical-bars/gold-frame.webp",
+        "dressed": "/assets/dated-designs/2026-12-01/double-beds-vertical-bars/gold-dressed.webp"
+      },
+      {
+        "colour": "ivory",
+        "frame": "/assets/dated-designs/2026-12-01/double-beds-vertical-bars/ivory-frame.webp",
+        "dressed": "/assets/dated-designs/2026-12-01/double-beds-vertical-bars/ivory-dressed.webp"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-01",
+    "category": "double-beds",
+    "design": "Horizontal Bars",
+    "slug": "double-beds-2026-12-01-horizontal-bars",
+    "pairs": [
+      {
+        "colour": "black",
+        "frame": "/assets/dated-designs/2026-12-01/double-beds-horizontal-bars/black-frame.webp",
+        "dressed": "/assets/dated-designs/2026-12-01/double-beds-horizontal-bars/black-dressed.webp"
+      },
+      {
+        "colour": "gold",
+        "frame": "/assets/dated-designs/2026-12-01/double-beds-horizontal-bars/gold-frame.webp",
+        "dressed": "/assets/dated-designs/2026-12-01/double-beds-horizontal-bars/gold-dressed.webp"
+      },
+      {
+        "colour": "ivory",
+        "frame": "/assets/dated-designs/2026-12-01/double-beds-horizontal-bars/ivory-frame.webp",
+        "dressed": "/assets/dated-designs/2026-12-01/double-beds-horizontal-bars/ivory-dressed.webp"
+      }
+    ]
+  }
+]

@@ -1,0 +1,67 @@
+.primary-order .primary-order-copy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  opacity: 1;
+}
+
+.primary-order-copy strong,
+.primary-order-copy small {
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .purchase-panel {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 21px 16px 20px;
+  }
+
+  .finish-title h2 { font-size: 13px; }
+  .finish-title small { font-size: 11px; }
+  .finish-swatches { justify-content: flex-start; gap: 16px; }
+  .finish-swatch small { font-size: 10px; }
+  .detail-title-row h2 { font-size: 18px; }
+  .sample-price { font-size: 20px; }
+
+  .size-choice > span { font-size: 12px; }
+  .size-choice > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .size-choice button {
+    min-width: 0;
+    min-height: 53px;
+    padding: 7px 3px;
+    font-size: 12px;
+  }
+  .size-choice button small { display: block; margin-top: 2px; font-size: 10px; }
+
+  .delivery-chip { min-height: 48px; }
+  .delivery-chip b { font-size: 11px; }
+  .delivery-chip small { font-size: 10px; }
+
+  .order-row { display: grid; grid-template-columns: 94px minmax(0, 1fr); gap: 9px; }
+  .quantity-picker { min-width: 0; min-height: 49px; flex-basis: auto; }
+  .quantity-picker button { width: 32px; height: 47px; font-size: 19px; }
+  .quantity-picker span { font-size: 13px; }
+  .order-row .primary-order {
+    min-width: 0;
+    min-height: 49px;
+    padding: 5px 7px;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .primary-order .primary-order-copy { flex-direction: column; gap: 1px; line-height: 1.15; }
+  .primary-order-copy small { font-size: 10px; }
+  .whatsapp-order { min-height: 46px; font-size: 12px; }
+  .included-note p { font-size: 10px; line-height: 1.4; }
+}
+
+@media (max-width: 330px) {
+  .order-row { grid-template-columns: 80px minmax(0, 1fr); gap: 7px; }
+  .quantity-picker button { width: 27px; }
+  .order-row .primary-order { gap: 4px; font-size: 11px; }
+  .primary-order-copy small { font-size: 9px; }
+}
