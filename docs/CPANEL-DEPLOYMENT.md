@@ -2,6 +2,8 @@
 
 GitHub Actions builds Home Finds on every push to `main` with Node.js `22.23.5` and `next build --webpack`. It publishes the production runtime to the generated `cpanel-deploy` branch, then connects to cPanel over SSH and tells the existing clone to fetch that runtime. cPanel does not run the Next.js build. The deployment updates `tmp/restart.txt` after a new build is checked out so Passenger restarts the app.
 
+The shared [historical cPanel troubleshooting record](https://github.com/Solomantalgo/Agentworkflow/blob/main/tools/deployment/cpanel/HOMEFINDS-CPANEL-DEPLOYMENT.md) explains the original SSH and Passenger failures. This file is the current Home Finds operations guide.
+
 ## cPanel Node.js application
 
 Configure **Setup Node.js App** for the main domain:
@@ -37,9 +39,9 @@ The SSH deployment uses the cPanel clone's existing public GitHub remote and che
 
 The deployment preserves server `node_modules`. If `package.json` or `package-lock.json` changes, use the cPanel Node.js App's **Run NPM Install** action with Node.js `22.23.5` after deployment, then restart the app. The production Next.js build runs in GitHub Actions to avoid cPanel build-memory limits.
 
-## Current product limitations
+## Current product state
 
-The site remains a storefront prototype. Deployment does not add a database, live inventory, authentication, payment processing, or an operational order service. The manual MoMo flow must not be represented as automatic payment verification. Confirm the receiving number and support contact before taking real payments.
+The storefront and admin use Supabase for catalogue, staff authentication, customers, orders, and payment records. The checkout records manual Mobile Money transaction IDs; staff verify transfers against the receiving account before recording collection. Payment collection is not automatically verified by the application. There is no live stock reservation or automatic provider payment integration documented here. The sections below describe the current runtime variables, migrations, payment review, and operational checks; confirm them in the live environment before taking orders.
 
 ## Supabase catalogue admin
 
